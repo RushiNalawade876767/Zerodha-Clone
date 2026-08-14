@@ -22,11 +22,16 @@ app.use(cors({
 app.use(bodyParser.json());
 app.use(cookieParser());   
 
-app.listen(PORT , ()=>{
-    console.log("App has Started");
-    mongoose.connect(url);
-    console.log("Connected to MongoDb");
-});
+mongoose.connect(url)
+  .then(() => {
+    console.log("Connected to MongoDB");
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error("MongoDB connection failed:", err);
+  });
 
 app.get("/allholdings" , async(req , res)=>{
     let allHoldings = await HoldingsModel.find({});
@@ -54,10 +59,17 @@ app.post("/signup" , Signup);
 app.post("/login" , Login);
 app.post("/" , userVerification);
 app.post("/logout", (req, res) => {
-  res.clearCookie("token", {
-    httpOnly: false,
-    credentials:true,
-    
+  app.post("/logout", (req, res) => {
+    res.clearCookie("token", {
+      httpOnly: false,
+      sameSite: "lax",
+      secure: false,
+    });
+  
+    return res.status(200).json({
+      success: true,
+      message: "Logged out successfully",
+    });
   });
 
   res.status(200).json({
